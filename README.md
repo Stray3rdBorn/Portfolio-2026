@@ -4,6 +4,9 @@ A personal portfolio site built with Next.js, TypeScript, and Tailwind CSS v4. I
 
 **Live site:** [wahidihan.vercel.app](https://wahidihan.vercel.app)
 
+[![CI](https://github.com/Stray3rdBorn/messaging-app/actions/workflows/ci.yml/badge.svg)](https://github.com/Stray3rdBorn/Portfolio-2026/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 ---
 
 ## Table of Contents
