@@ -49,7 +49,7 @@ const skillGroups = [
       "Node.js (Express)",
       "FastAPI",
       "Django",
-      "AXUM",
+      "Axum (Rust)",
       "REST APIs",
       "JWT",
       "API-key auth",
