@@ -49,6 +49,7 @@ const skillGroups = [
       "Node.js (Express)",
       "FastAPI",
       "Django",
+      "AXUM",
       "REST APIs",
       "JWT",
       "API-key auth",
@@ -65,7 +66,7 @@ const skillGroups = [
   },
   {
     title: "Databases & Caching",
-    skills: ["PostgreSQL", "MongoDB", "Redis", "SQL"],
+    skills: ["PostgreSQL", "MongoDB", "Redis (Garnet & Memurai)", "SQL"],
   },
   {
     title: "AI & Machine Learning",
