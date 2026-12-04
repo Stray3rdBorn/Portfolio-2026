@@ -131,6 +131,16 @@ export const projects: Project[] = [
     year: 2026,
     draft: false,
   },
+  {
+    slug: "fraud-detection-engine-rust",
+    title: "Fraud Detection Engine Rust",
+    description: "Payment fraud detection engine in Rust. Nine scoring rules decide allow / review / block in milliseconds. Garnet for per-user state, Postgres for cases, Next.js analyst page, plus a Rust CLI for dataset generation, replay and load testing.",
+    longDescription: ["A payment fraud detector written in Rust. A payment system sends it each transaction, and it answers within milliseconds with allow, review or block, together with the reasons. Flagged payments appear on a small web page where an analyst marks each one as fraud, a false alarm or unblock, and that answer changes how..."],
+    tags: ["Docker","GitHub Actions","Rust","TypeScript","JavaScript"],
+    githubUrl: "https://github.com/Stray3rdBorn/Fraud-Detection-Engine-Rust",
+    year: 2026,
+    draft: true,
+  },
   // NEW-PROJECTS-GO-ABOVE
 ];
 export const publishedProjects = projects.filter((p) => !p.draft);
