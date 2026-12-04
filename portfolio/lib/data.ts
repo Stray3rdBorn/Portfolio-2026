@@ -34,6 +34,47 @@ export const projects: Project[] = [
     year: 2026,
   },
   {
+    slug: "fraud-detection-engine-rust",
+    title: "SentinelCX",
+    description:
+      "Payment fraud detection engine in Rust. Nine scoring rules decide allow / review / block in milliseconds. Garnet for per-user state, Postgres for cases, Next.js analyst page, plus a Rust CLI for dataset generation, replay and load testing.",
+    longDescription: [
+      "SentinelCX is a payment fraud detection engine written in Rust. A payment system sends it each transaction and it answers in milliseconds with allow, review or block, plus the reasons. Flagged payments go to a small analyst page where a person marks each one as fraud, a false alarm or an unblock, and that answer changes how the engine treats the account, device and IP from then on. I built it to learn Rust properly at a bigger scale, to write a CLI along the way, and to have something real to show, so every design choice is written down with the options I rejected in docs/design.md, and I tried to be clear about what the numbers prove and what they do not.",
+
+      "The engine crate never touches the network or the disk. It gets state in and hands back a decision plus the new state, which keeps the rules easy to test and lets the replay tool run them without any database. The server layer handles the API key, input checks and size limits, then locks the user, device and IP, reads their state from Garnet, runs the nine rules, writes the new state back and unlocks. One decision costs two calls to Garnet, one read and one write. Decisions, cases and verdicts go to Postgres afterwards in the background in batches, so a slow database never holds up a payment. Every review or block opens a case, and a fraud verdict blocks the account, device and IP for 30 days, a false alarm lowers the account score by 30 for 7 days but never lifts a block, and an unblock lifts the blocks on all three.",
+
+      "The nine rules each add points to a risk score. Under 40 is allowed, 40 to 79 goes to review, and 80 or more is blocked. Every number can be changed in config/engine.toml, and each rule that fires adds a short reason so you can always see why a payment was flagged. The new device rule only counts for users with two or fewer known devices, because someone who changes devices all the time makes new device meaningless, and the same limit applies inside the takeover rule too.",
+
+      "I score the engine by replaying files of labeled payments through it. The labels are never shown to the engine, they are only used afterwards to count. On my generator, 0.33% of 422,686 honest payments were flagged and all 4,200 planted attack cases were caught, with 81.4% of attack payments flagged. On Dataset 1, 0.04% of 151,112 honest payments were flagged and every bit of the instant signup fraud was caught, but only 0.1% of the rest of its fraud, because each user appears once so only three of the nine rules can run. On Dataset 2, which is honest only, 4.86% of 2,512 payments were flagged, mostly by the linked accounts and new device rules together. The generator numbers are the least convincing, because I wrote both the attacks and the honest users.",
+
+      "To check that nine rules are worth having, the report compares the engine with two single rules, each tuned to flag as many honest payments as the engine does. The engine flags 81.43% of attacks at 0.33% honest flags, while amount above a limit gets 2.58% and payments per hour above a limit gets 10.61% at the same honest rate. The per rule precision table shows blocklist, impossible travel, entity velocity and account age at 100%, linked accounts at 99.7%, user velocity at 97.9%, new device at 84.2%, takeover at 81.3% and amount anomaly at 54.7%. Amount anomaly is the weakest, so I raised its start from 3 to 5 spreads after the first report showed it caused most of the honest false alarms. A test fails if any rule drops below 50% precision, and another fails if any of the nine rules never fires on a labeled attack.",
+
+      "The CLI is a big part of the project. tools generate makes synthetic files with 40,000 honest users and nine kinds of planted attacks from a fixed seed, so results can be recreated. tools ds1 and tools ds2 convert two public Kaggle datasets and count the rows they refuse instead of passing bad data on. tools replay scores the engine and prints the detection, baseline, precision and coverage tables plus a threshold sweep. tools load is an HTTP load tester with a preflight that stops if the API accepts a wrong key.",
+
+      "Speed was measured on a budget laptop with the load client, the engine and Garnet all running on it at once. The engine alone does about 210,000 payments per second on one thread, median 1.1 microseconds and p99 3.7. Through the full HTTP API at full speed it did 18,945 requests per second over 3,000,000 requests and 64 connections, with median 2.43 ms, p99 17.58 ms and zero failures. At a fixed 3,000 per second for 100 seconds it held the rate with zero failures and a median of 7.82 ms. Postgres was off for all of these, the full speed latency includes waiting behind 63 other requests, and Windows sleep only being accurate to about 15 ms means the fixed rate numbers are probably inflated. All of that is said up front in the README rather than hidden.",
+
+      "The project has the pieces of a real service around it. GitHub Actions runs the format check, clippy with warnings as errors, the tests and the analyst page build on every push. A Playwright test logs in, works through cases and tries forged requests and script payloads against a throwaway database. The security log records what is handled, like the API key on every request, Argon2id hashed passwords, roles checked on every request, session tokens stored only as hashes, parameterized SQL, input and size limits, CSP, and the engine key never reaching the browser, and what is not, like HTTPS, per client rate limiting, login lockout, a lower privilege database user and Garnet persistence. The Docker files are there but marked untested, because I could not run Docker on my laptop.",
+
+      "The limits are written down as carefully as the results. There is no machine learning scorer yet, the design has one but it is not built and nothing here measures a model. The rules can see very little when each user has a single payment. The generator's honest users are deliberately messy with shared household IPs, irregular amounts and times and several devices, but they are still my own invention. The load numbers were measured with Postgres off. An unblock lifts all the blocks together, so it can also lift a block that came from a confirmed fraud case on another account sharing that device. Only one engine process is supported because the locks live inside it. And the rule weights are set by hand, not tuned from verdicts, because analysts only label what the engine flagged and missed fraud is never labeled.",
+    ],
+    tags: [
+      "Rust",
+      "Axum",
+      "PostgreSQL",
+      "Redis(Garnet)",
+      "TypeScript",
+      "JavaScript",
+      "Docker",
+    ],
+    githubUrl: "https://github.com/Stray3rdBorn/Fraud-Detection-Engine-Rust",
+    liveUrl:
+      "https://github.com/Stray3rdBorn/SentinelCX-Fraud-Detection-Engine/releases/tag/v0.1.0",
+    liveLabel: "Download & Run",
+    images: ["/projects/analyst-login.png", "/projects/analyst-cases.png"],
+    year: 2026,
+    draft: false,
+  },
+  {
     slug: "campfire",
     title: "Campfire",
     description:
@@ -54,41 +95,11 @@ export const projects: Project[] = [
     ],
     githubUrl: "https://github.com/Stray3rdBorn/messaging-app",
     liveUrl: "https://campfire-dcsw.onrender.com",
-    liveLabel: " View Live site",
+    liveLabel: "View Live Site",
     images: ["/projects/campfire-rooms.png", "/projects/campfire-chat.png"],
     year: 2026,
   },
-  {
-    slug: "lua-project",
-    title: "Lua Project",
-    description: "A minimal Endless Jumper game built with Lua and Love2D.",
-    longDescription: [
-      "Endless Jumper Sandbox is a small side-scrolling game where the player jumps over an enemy square that speeds up over time. It was built in pure Lua with LÖVE2D, with no external libraries. Everything is written against the raw LÖVE API.",
-      "The project is intentionally kept small and readable so it can be used as a learning reference. It implements a clean three-state game system (startscreen → play → gameover), simple gravity and jump physics, and AABB collision detection for the player and enemy hitboxes.",
-      "The game also includes an instant restart loop that resets player position, velocity, and enemy speed without reloading the scene. The whole thing lives in a single main.lua file, which made it a good exercise in writing code that is easy to read rather than easy to hide behind.",
-    ],
-    tags: ["Lua", "Love2D"],
-    githubUrl: "https://github.com/Stray3rdBorn/Love2d-Endless-Runner-Sandbox",
-    images: ["/projects/lua-gameplay.png", "/projects/lua-gameover.png"],
-    year: 2026,
-  },
-  {
-    slug: "portfolio-2026",
-    title: "My Portfolio",
-    description:
-      "A fully custom portfolio site built with Next.js, TypeScript and Tailwind, a dynamic dark mode system, deployed on Vercel.",
-    longDescription: [
-      "This is the site you are currently on. I built it from scratch using Next.js 16 (App Router), TypeScript, and Tailwind CSS v4. I wanted a personal space that felt like a hybrid of a resume, a project showcase, and a research archive, without relying on a generic template.",
-      "The design system is built on CSS variables. I built a custom light and dark theme where every color (background, surface, border, text, accent) is a single variable that swaps when the theme changes. The light mode uses an off white, chocolate and red palette, while the dark mode uses a dark gray and turquoise palette. The rest of the styling is handled through Tailwind utility classes, and the theme toggle uses next-themes to persist the choice.",
-      "The site is deployed on Vercel and updates automatically on every push to the main branch. It includes dynamic routing for project details, a PDF viewer for my CV and thesis, and a fully functional contact form powered by Web3Forms.",
-    ],
-    tags: ["Next.js", "TypeScript", "Tailwind CSS", "Vercel"],
-    githubUrl: "https://github.com/Stray3rdBorn/Portfolio-2026",
-    liveUrl: "https://wahidihan.vercel.app",
-    liveLabel: "View Live Site",
-    images: ["/projects/portfolio-light.png", "/projects/portfolio-dark.png"],
-    year: 2026,
-  },
+
   {
     slug: "emotion-analytics",
     title: "Real-Time Multimodal Emotion Analytics",
@@ -112,10 +123,32 @@ export const projects: Project[] = [
     year: 2025,
   },
   {
+    slug: "portfolio-2026",
+    title: "Portfolio",
+    description:
+      "A fully custom portfolio site built with Next.js, TypeScript and Tailwind, a dynamic dark mode system, deployed on Vercel.",
+    longDescription: [
+      "This is the site you are currently on. I built it from scratch using Next.js 16 (App Router), TypeScript, and Tailwind CSS v4. I wanted a personal space that felt like a hybrid of a resume, a project showcase, and a research archive, without relying on a generic template.",
+      "The design system is built on CSS variables. I built a custom light and dark theme where every color (background, surface, border, text, accent) is a single variable that swaps when the theme changes. The light mode uses an off white, chocolate and red palette, while the dark mode uses a dark gray and turquoise palette. The rest of the styling is handled through Tailwind utility classes, and the theme toggle uses next-themes to persist the choice.",
+      "The site is deployed on Vercel and updates automatically on every push to the main branch. It includes dynamic routing for project details, a PDF viewer for my CV and thesis, and a fully functional contact form powered by Web3Forms.",
+    ],
+    tags: ["Next.js", "TypeScript", "Tailwind CSS", "Vercel"],
+    githubUrl: "https://github.com/Stray3rdBorn/Portfolio-2026",
+    liveUrl: "https://wahidihan.vercel.app",
+    liveLabel: "View Live Site",
+    images: ["/projects/portfolio-light.png", "/projects/portfolio-dark.png"],
+    year: 2026,
+  },
+  {
     slug: "log-analyzer-in-rust",
     title: "Log Analyzer",
-    description: "A small command-line tool I built in Rust to read an Nginx access log and print a summary of it. I made it to learn Rust fundamentals on a real problem: parsing text, counting things, and handling bad input safely.",
-    longDescription: ["A small command line tool I built in Rust to read an Nginx access log and print a summary of it. I made it to learn Rust fundamentals on a real problem: parsing text, counting things, and handling bad input safely."],
+    description:
+      "A small command-line tool I built in Rust to read an Nginx access log and print a summary of it. I made it to learn Rust fundamentals on a real problem: parsing text, counting things, and handling bad input safely.",
+    longDescription: [
+      "Log Analyzer is a small command line tool written in Rust that reads an Nginx access log and prints a summary: total requests, error rate, counts per status class, top endpoints, and largest responses. It was built to learn Rust fundamentals against a real problem: parsing text, counting things, and handling bad input safely.",
+      "The tool parses the Nginx common log format line by line so large logs do not fill memory, and it counts malformed lines instead of silently dropping them. Filters narrow the report by status class, HTTP method, and an RFC 3339 time range, with timezone offsets compared properly so 10:00+06:00 and 04:00+00:00 are the same moment.",
+      "Bad input never crashes it: lines that do not match are skipped and counted, control characters are stripped from printed paths and methods so a hostile log line cannot send terminal escape codes, and invalid time values are rejected before the program runs. The README also states the known limits honestly: a log with millions of unique paths can still grow the endpoint counter, and a line containing invalid UTF-8 stops the run.",
+    ],
     tags: ["Rust"],
     githubUrl: "https://github.com/Stray3rdBorn/Log-analyzer-in-Rust",
     year: 2026,
@@ -124,22 +157,32 @@ export const projects: Project[] = [
   {
     slug: "expense-tracker-in-rust",
     title: "Expense Tracker",
-    description: "A small command-line expense tracker I built in Rust. I type expenses one per line, they are saved to a JSON file, and the program prints every saved expense with a total. I made it to learn Rust fundamentals on a real problem: modules, enums, parsing, error handling, and saving data to disk.",
-    longDescription: ["A small command line expense tracker I built in Rust. I type expenses one per line, they are saved to a JSON file, and the program prints every saved expense with a total. I made it to learn Rust fundamentals on a real problem: modules, enums, parsing, error handling, and saving data to disk."],
+    description:
+      "A small command-line expense tracker I built in Rust. I type expenses one per line, they are saved to a JSON file, and the program prints every saved expense with a total. I made it to learn Rust fundamentals on a real problem: modules, enums, parsing, error handling, and saving data to disk.",
+    longDescription: [
+      "Expense Tracker is a small command line tool written in Rust that records expenses from a single line of input, saves them to a JSON file, and prints every saved expense with a running total. It was built to learn Rust fundamentals against a real problem rather than a toy example: modules, enums, parsing, error handling, and writing to disk.",
+      "Input follows a simple amount,category,note format. Categories are restricted to a fixed list (Food, Rent, Bills, Clothes, Transport) and matched case insensitively, while the note is free text and may contain commas. Amounts are validated as finite numbers, so nan and inf are rejected and the total can never become NaN. Negative amounts are allowed on purpose, so refunds and corrections work.",
+      "Bad input never crashes the tool. A wrong amount, an unknown category, or a missing field is skipped with a clear message and the program keeps going. Every expense is written to expense.json as soon as it is added, so closing early loses nothing, and a missing file is treated as a first run with an empty list.",
+      "The README documents the known limits honestly: a corrupted JSON file stops the program instead of recovering, the whole file is rewritten after each expense so a crash mid write could corrupt it, and amounts are stored as decimal numbers, which can drift by tiny fractions and are not suitable for real accounting. The project has no unsafe code and no network access, and includes a unit test for the parser.",
+    ],
     tags: ["Rust"],
     githubUrl: "https://github.com/Stray3rdBorn/Expense-Tracker-in-Rust",
     year: 2026,
     draft: false,
   },
   {
-    slug: "fraud-detection-engine-rust",
-    title: "Fraud Detection Engine",
-    description: "Payment fraud detection engine in Rust. Nine scoring rules decide allow / review / block in milliseconds. Garnet for per-user state, Postgres for cases, Next.js analyst page, plus a Rust CLI for dataset generation, replay and load testing.",
-    longDescription: ["A payment fraud detector written in Rust. A payment system sends it each transaction, and it answers within milliseconds with allow, review or block, together with the reasons. Flagged payments appear on a small web page where an analyst marks each one as fraud, a false alarm or unblock, and that answer changes how..."],
-    tags: ["Rust","Axum","PostgreSQL","Redis(Garnet)","TypeScript","JavaScript","Docker"],
-    githubUrl: "https://github.com/Stray3rdBorn/Fraud-Detection-Engine-Rust",
+    slug: "lua-project",
+    title: "Lua Project",
+    description: "A minimal Endless Jumper game built with Lua and Love2D.",
+    longDescription: [
+      "Endless Jumper Sandbox is a small side-scrolling game where the player jumps over an enemy square that speeds up over time. It was built in pure Lua with LÖVE2D, with no external libraries. Everything is written against the raw LÖVE API.",
+      "The project is intentionally kept small and readable so it can be used as a learning reference. It implements a clean three-state game system (startscreen → play → gameover), simple gravity and jump physics, and AABB collision detection for the player and enemy hitboxes.",
+      "The game also includes an instant restart loop that resets player position, velocity, and enemy speed without reloading the scene. The whole thing lives in a single main.lua file, which made it a good exercise in writing code that is easy to read rather than easy to hide behind.",
+    ],
+    tags: ["Lua", "Love2D"],
+    githubUrl: "https://github.com/Stray3rdBorn/Love2d-Endless-Runner-Sandbox",
+    images: ["/projects/lua-gameplay.png", "/projects/lua-gameover.png"],
     year: 2026,
-    draft: false,
   },
   // NEW-PROJECTS-GO-ABOVE
 ];
