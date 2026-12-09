@@ -184,6 +184,16 @@ export const projects: Project[] = [
     images: ["/projects/lua-gameplay.png", "/projects/lua-gameover.png"],
     year: 2026,
   },
+  {
+    slug: "nudge-wireless-trackpad",
+    title: "Nudge Wireless Trackpad",
+    description: "Turn your phone into a wireless trackpad for your Windows PC. Scan a QR, use it in the browser, no app to install.",
+    longDescription: ["[](https://github.com/Stray3rdBorn/Nudge-Wireless-Trackpad/actions/workflows/ci.yml) [](LICENSE)"],
+    tags: ["GitHub Actions","Rust","TypeScript","CSS"],
+    githubUrl: "https://github.com/Stray3rdBorn/Nudge-Wireless-Trackpad",
+    year: 2026,
+    draft: true,
+  },
   // NEW-PROJECTS-GO-ABOVE
 ];
 export const publishedProjects = projects.filter((p) => !p.draft);
