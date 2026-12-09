@@ -74,16 +74,17 @@ export const projects: Project[] = [
     year: 2026,
     draft: false,
   },
-   {
+  {
     slug: "nudge-wireless-trackpad",
     title: "Nudge",
-    description: "Turn your phone into a wireless trackpad for your Windows PC. Scan a QR, use it in the browser, no app to install.",
+    description:
+      "Turn your phone into a wireless trackpad for your Windows PC. Scan a QR, use it in the browser, no app to install.",
     longDescription: [
-  "Nudge turns your phone into a wireless trackpad for your Windows PC. You scan a QR code, open a page in your browser, and start moving the cursor. Nothing to install on the phone, and the whole thing ships as one exe with the web page baked inside.",
-  "Behind the scenes it's a Rust server talking to your phone over a WebSocket, passing commands through a channel to a thread that drives the real mouse and keyboard. Pairing uses a two minute QR secret, and the PC only stores a hash of each phone's token. It only accepts connections from your home network, checks where the browser came from, limits message size and rate, and drops a revoked phone within seconds.",
-  "It started as a way to learn systems programming for real: async, channels, WebSocket lifecycles, and the gap between code that compiles and a download a stranger can actually use. Every check has a test, the security notes are written in plain English, and releases build and checksum themselves on GitHub."
-],
-    tags: ["Rust","Axum","TypeScript","CSS","Github Actions"],
+      "Nudge turns your phone into a wireless trackpad for your Windows PC. You scan a QR code, open a page in your browser, and start moving the cursor. Nothing to install on the phone, and the whole thing ships as one exe with the web page baked inside.",
+      "Behind the scenes it's a Rust server talking to your phone over a WebSocket, passing commands through a channel to a thread that drives the real mouse and keyboard. Pairing uses a two minute QR secret, and the PC only stores a hash of each phone's token. It only accepts connections from your home network, checks where the browser came from, limits message size and rate, and drops a revoked phone within seconds.",
+      "It started as a way to learn systems programming for real: async, channels, WebSocket lifecycles, and the gap between code that compiles and a download a stranger can actually use. Every check has a test, the security notes are written in plain English, and releases build and checksum themselves on GitHub.",
+    ],
+    tags: ["Rust", "Axum", "TypeScript", "CSS", "Github Actions"],
     githubUrl: "https://github.com/Stray3rdBorn/Nudge-Wireless-Trackpad",
     liveUrl:
       "https://github.com/Stray3rdBorn/Nudge-Wireless-Trackpad/releases/tag/v0.1.0",
@@ -188,7 +189,7 @@ export const projects: Project[] = [
   },
   {
     slug: "lua-project",
-    title: "Lua Project",
+    title: "Endless Jumper Sandbox",
     description: "A minimal Endless Jumper game built with Lua and Love2D.",
     longDescription: [
       "Endless Jumper Sandbox is a small side-scrolling game where the player jumps over an enemy square that speeds up over time. It was built in pure Lua with LÖVE2D, with no external libraries. Everything is written against the raw LÖVE API.",
