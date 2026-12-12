@@ -90,6 +90,13 @@ export const projects: Project[] = [
     liveUrl:
       "https://github.com/Stray3rdBorn/Nudge-Wireless-Trackpad/releases/tag/v0.1.0",
     liveLabel: "Download & Run",
+    images: [
+      "/projects/nudge-console.png",
+      "/projects/nudge-pair.png",
+      "/projects/nudge-remote.png",
+      "/projects/nudge-prompt.png",
+      "/projects/nudge-disconnect.png",
+    ],
     year: 2026,
     draft: false,
   },
