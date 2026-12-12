@@ -61,33 +61,70 @@ export default async function ProjectPage({ params }: Props) {
         ))}
       </div>
 
-      {project.images && project.images.length > 0 && (
-        <div className="mt-16 grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl">
-          {project.images.map((img, index) => {
-            const caption = captions[project.slug]?.[index] ?? "";
-            return (
-              <div key={img} className="flex flex-col">
-                <div className="rounded-2xl border border-border overflow-hidden bg-surface">
+      {project.images &&
+        project.images.length > 0 &&
+        project.slug !== "nudge-wireless-trackpad" && (
+          <div className="mt-16 grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl">
+            {project.images.map((img, index) => {
+              const caption = captions[project.slug]?.[index] ?? "";
+              return (
+                <div key={img} className="flex flex-col">
+                  <div className="rounded-2xl border border-border overflow-hidden bg-surface">
+                    <Image
+                      src={img}
+                      alt={`${project.title} screenshot ${index + 1}`}
+                      width={1600}
+                      height={900}
+                      className="w-full h-auto"
+                      priority={index === 0}
+                    />
+                  </div>
+                  {caption && (
+                    <p className="mt-2 text-sm text-muted text-center">
+                      {caption}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      {/* Nudge only: wide console image on top, four tall phone screenshots in a 2 by 2 grid below */}
+      {project.slug === "nudge-wireless-trackpad" &&
+        project.images &&
+        project.images.length > 0 && (
+          <div className="mt-16 max-w-5xl">
+            {/* Console image in its own full width row */}
+            <div className="rounded-2xl border border-border overflow-hidden bg-surface">
+              <Image
+                src={project.images[0]}
+                alt={`${project.title} screenshot 1`}
+                width={1600}
+                height={900}
+                className="w-full h-auto"
+                priority
+              />
+            </div>
+
+            {/* Remaining four images in two columns, centered and narrower because they are tall */}
+            <div className="mt-6 mx-auto grid max-w-xl grid-cols-2 gap-6">
+              {project.images.slice(1).map((img, index) => (
+                <div
+                  key={img}
+                  className="relative aspect-[1/2] rounded-2xl border border-border overflow-hidden bg-surface"
+                >
                   <Image
                     src={img}
-                    alt={`${project.title} screenshot ${index + 1}`}
-                    width={1600}
-                    height={900}
-                    className="w-full h-auto"
-                    priority={index === 0}
+                    alt={`${project.title} screenshot ${index + 2}`}
+                    fill
+                    sizes="(min-width: 768px) 288px, 50vw"
+                    className="object-contain"
                   />
                 </div>
-                {caption && (
-                  <p className="mt-2 text-sm text-muted text-center">
-                    {caption}
-                  </p>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
-
+              ))}
+            </div>
+          </div>
+        )}
       <div className="mt-16 flex flex-wrap gap-4">
         {project.liveUrl && (
           <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
