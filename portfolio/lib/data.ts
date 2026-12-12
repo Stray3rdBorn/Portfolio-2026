@@ -66,7 +66,8 @@ export const projects: Project[] = [
       "JavaScript",
       "Docker",
     ],
-    githubUrl: "https://github.com/Stray3rdBorn/Fraud-Detection-Engine-Rust",
+    githubUrl:
+      "https://github.com/Stray3rdBorn/SentinelCX-Fraud-Detection-Engine",
     liveUrl:
       "https://github.com/Stray3rdBorn/SentinelCX-Fraud-Detection-Engine/releases/tag/v0.1.0",
     liveLabel: "Download & Run",
