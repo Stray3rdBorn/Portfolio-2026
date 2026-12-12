@@ -34,7 +34,7 @@ export const projects: Project[] = [
     year: 2026,
   },
   {
-    slug: "fraud-detection-engine-rust",
+    slug: "SentinelCX",
     title: "SentinelCX",
     description:
       "Payment fraud detection engine in Rust. Nine scoring rules decide allow / review / block in milliseconds. Garnet for per-user state, Postgres for cases, Next.js analyst page, plus a Rust CLI for dataset generation, replay and load testing.",

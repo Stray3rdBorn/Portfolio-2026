@@ -39,6 +39,17 @@ export default async function ProjectPage({ params }: Props) {
       "Home page in light mode with red accent",
       "Projects page in dark mode with turquoise accent",
     ],
+    SentinelCX: [
+      "Analyst page: login",
+      "Analyst page: view cases, give feedback, and see the score",
+    ],
+    "nudge-wireless-trackpad": [
+      "Console: the PC side showing the QR code and connected phones",
+      "Pairing: scan the QR code to link a phone",
+      "Remote: the trackpad screen on the phone",
+      "Prompt: approving a new phone on the PC",
+      "Disconnect: a revoked phone is dropped",
+    ],
   };
 
   return (
@@ -94,34 +105,48 @@ export default async function ProjectPage({ params }: Props) {
         project.images &&
         project.images.length > 0 && (
           <div className="mt-16 max-w-5xl">
-            {/* Console image in its own full width row */}
-            <div className="rounded-2xl border border-border overflow-hidden bg-surface">
-              <Image
-                src={project.images[0]}
-                alt={`${project.title} screenshot 1`}
-                width={1600}
-                height={900}
-                className="w-full h-auto"
-                priority
-              />
+            {/* Console image in its own full width row, with its caption */}
+            <div className="flex flex-col">
+              <div className="rounded-2xl border border-border overflow-hidden bg-surface">
+                <Image
+                  src={project.images[0]}
+                  alt={`${project.title} screenshot 1`}
+                  width={1600}
+                  height={900}
+                  className="w-full h-auto"
+                  priority
+                />
+              </div>
+              {captions[project.slug]?.[0] && (
+                <p className="mt-2 text-sm text-muted text-center">
+                  {captions[project.slug][0]}
+                </p>
+              )}
             </div>
 
-            {/* Remaining four images in two columns, centered and narrower because they are tall */}
+            {/* Remaining four images in two columns, each with its caption below */}
             <div className="mt-6 mx-auto grid max-w-xl grid-cols-2 gap-6">
-              {project.images.slice(1).map((img, index) => (
-                <div
-                  key={img}
-                  className="relative aspect-[1/2] rounded-2xl border border-border overflow-hidden bg-surface"
-                >
-                  <Image
-                    src={img}
-                    alt={`${project.title} screenshot ${index + 2}`}
-                    fill
-                    sizes="(min-width: 768px) 288px, 50vw"
-                    className="object-contain"
-                  />
-                </div>
-              ))}
+              {project.images.slice(1).map((img, index) => {
+                const caption = captions[project.slug]?.[index + 1] ?? "";
+                return (
+                  <div key={img} className="flex flex-col">
+                    <div className="relative aspect-[1/2] rounded-2xl border border-border overflow-hidden bg-surface">
+                      <Image
+                        src={img}
+                        alt={`${project.title} screenshot ${index + 2}`}
+                        fill
+                        sizes="(min-width: 768px) 288px, 50vw"
+                        className="object-contain"
+                      />
+                    </div>
+                    {caption && (
+                      <p className="mt-2 text-sm text-muted text-center">
+                        {caption}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}
