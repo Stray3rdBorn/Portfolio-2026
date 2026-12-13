@@ -44,11 +44,11 @@ export default async function ProjectPage({ params }: Props) {
       "Analyst page: view cases, give feedback, and see the score",
     ],
     "nudge-wireless-trackpad": [
-      "Console: the PC side showing the QR code and connected phones",
-      "Pairing: scan the QR code to link a phone",
+      "Console: the PC side showing the QR code, connected phones & the entire menu",
+      "Pairing: scanning the QR code from console sends you here",
       "Remote: the trackpad screen on the phone",
-      "Prompt: approving a new phone on the PC",
-      "Disconnect: a revoked phone is dropped",
+      "Prompt: confirmation pop up, shown for revoke, disconnect as well",
+      "Disconnect: page redirecting users to reconnect if connection dropped",
     ],
   };
 
